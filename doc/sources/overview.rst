@@ -113,8 +113,7 @@ Example knots
 -------------
 
 pyknotid includes several functions for creating example knotted space
-curves. See the :doc:`example knots documentation <make/index>` for
-more details.
+curves in the :mod:`pyknotid.make` module.
 
 Example::
 

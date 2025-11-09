@@ -22,14 +22,16 @@ API documentation
 import numpy as np
 import sys
 
+from pyknotid.logger import get_logger
+
+logger = get_logger(__name__)
+
 try:
-    from pyknotid.spacecurves import chelpers
+    from pyknotid.spacecurves import nhelpers
 except ImportError:
-    print('Could not import cythonised chelpers, using Python '
-          'alternative. This will '
-          'give the same result, but is slower.')
-    from pyknotid.spacecurves import helpers as chelpers
-from pyknotid.spacecurves import helpers as helpers
+    logger.info('Numba extension not available, using Python implementation. '
+                'Performance may be reduced but results will be identical.')
+    from pyknotid.spacecurves import helpers as nhelpers
 from pyknotid.spacecurves.geometry import arclength, radius_of_gyration
 from pyknotid.spacecurves.smooth import smooth
 
@@ -41,7 +43,7 @@ from pyknotid.utils import (mag, get_rotation_matrix,
                            ensure_shape_tuple)
 
 
-class SpaceCurve(object):
+class SpaceCurve:
     '''
     Class for holding the vertices of a single line, providing helper
     methods for convenient manipulation and analysis.
@@ -347,8 +349,7 @@ class SpaceCurve(object):
         for i in range(num_strands):
             cur_strand = strands_by_initial_index[index]
             line.extend(cur_strand)
-            print('index is', index)
-            print('cur strand is', cur_strand)
+            logger.info(f'Processing strand {i}/{num_strands}: index={index}, points={len(cur_strand)}')
             index = int(np.round(cur_strand[-1][0])) - 1
 
         k = cls(np.array(line)*5.)
@@ -415,7 +416,7 @@ class SpaceCurve(object):
         tangents = np.roll(points, -1, axis=0) - points
         angles = np.arctan2(tangents[:, 1], tangents[:, 0])
 
-        print('angles', angles)
+        logger.info(f'Calculated {len(angles)} tangent angles for curve analysis')
 
         cuaps = []
 
@@ -499,10 +500,7 @@ class SpaceCurve(object):
         if not recalculate and self._crossings is not None:
             return self._crossings
 
-        if try_cython:
-            helpers_module = chelpers
-        else:
-            helpers_module = helpers
+        helpers_module = nhelpers
 
         self._vprint('Finding crossings')
 
@@ -870,7 +868,7 @@ class SpaceCurve(object):
                         obey_knotting=True, **kwargs):
         '''
         Simplifies the curve via the octree reduction of
-        :module:`pyknotid.simplify.octree`.
+        :mod:`pyknotid.simplify.octree`.
 
         Parameters
         ----------
@@ -986,7 +984,7 @@ class SpaceCurve(object):
                              np.hstack((self.points[:, 2],
                                       self.points[:, 2][:1])))
 
-        new_points = np.zeros((len(indices), 3), dtype=np.float)
+        new_points = np.zeros((len(indices), 3), dtype=float)
         new_points[:, 0] = interp_xs(indices)
         new_points[:, 1] = interp_ys(indices)
         new_points[:, 2] = interp_zs(indices)
@@ -1079,7 +1077,7 @@ class SpaceCurve(object):
         points = self.points
         ts = np.roll(points, -1, axis=0) - points
 
-        keep_points = np.ones(len(points), dtype=np.bool)
+        keep_points = np.ones(len(points), dtype=bool)
 
         ts_range = ts[:-2] if not closed else ts
 

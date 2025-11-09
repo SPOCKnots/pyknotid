@@ -11,7 +11,7 @@ from pyknotid.utils import ensure_shape_tuple
 from pyknotid.spacecurves import Knot, OpenKnot
 import numpy as np
 
-class Cell(object):
+class Cell:
     '''Class for holding the vertices of some number of lines with
     periodic boundary conditions.
 
@@ -348,7 +348,7 @@ def _is_closed_loop(line, cutoff=5.):
 
 from pyknotid.spacecurves.link import Link
 
-class BoundingBox(object):
+class BoundingBox:
     def __init__(self, l):
         if hasattr(l, 'points'):
             # crudely get the points if l is a
@@ -456,7 +456,7 @@ def get_linking_between_loop_and_line(loop, line, shape,
     line = OpenKnot.from_periodic_line(line, shape)
 
     line_closure = (line.points[-1] - line.points[0]) / shape[0]
-    line_closure = np.round(line_closure).astype(np.int)
+    line_closure = np.round(line_closure).astype(int)
 
     print('closure is', line_closure)
 

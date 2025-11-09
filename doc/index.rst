@@ -1,5 +1,5 @@
 pyknotid
-=======
+========
 
 .. image:: k10_51_ideal.png
    :scale: 50%
@@ -30,7 +30,6 @@ Contents
     sources/invariants
     sources/representations/index
     sources/catalogue/index
-    sources/make/index
     sources/visualise
     sources/about
    

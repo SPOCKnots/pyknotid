@@ -8,14 +8,12 @@ API documentation
 -----------------
 '''
 
-from __future__ import division
-
 import numpy as np
 
 try:
     from fractions import gcd
-except:
-    from fractions import math
+except ImportError:
+    import math
     gcd = math.gcd
 
 from pyknotid.spacecurves.knot import Knot
@@ -60,7 +58,7 @@ def torus_link(p=3, q=6, num=100):
     return Link(TorusKnot(p, q, num).components)
 
 
-class TorusKnot(object):
+class TorusKnot:
     """Representation of a torus knot or link.
 
     A torus knot is one that can be drawn on the surface of a
@@ -106,7 +104,7 @@ class TorusKnot(object):
         divisions = (np.max([self._q, self._p]) *
                      np.min([self._q, self._p]) / self.num_components)
         starting_angles = np.linspace(
-            0, 2*np.pi, divisions + 1)[
+            0, 2*np.pi, int(divisions + 1))[
             :num_components]
         q = self._q / num_components
         p = self._p / num_components

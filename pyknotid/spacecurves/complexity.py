@@ -6,14 +6,11 @@ Functions for evaluating the (mainly geometrical) complexity of space
 curves.
 '''
 
-from __future__ import print_function
-
 from . import Knot
 from . import SpaceCurve
 from pyknotid.spacecurves.rotation import (get_rotation_angles,
                                           rotate_to_top)
 from pyknotid.utils import vprint
-import numpy as n
 import numpy as np
 
 import sys
@@ -56,9 +53,9 @@ def writhe_and_crossing_number(points, number_of_samples=10,
         k._apply_matrix(rotate_to_top(theta, phi))
         crossings = k.raw_crossings(include_closure=include_closure, **kwargs)
         crossing_numbers.append(len(crossings) / 2)
-        writhes.append(n.sum(crossings[:, 3]) / 2. if len(crossings) else 0)
+        writhes.append(np.sum(crossings[:, 3]) / 2. if len(crossings) else 0)
 
-    return n.average(crossing_numbers), n.average(writhes)
+    return np.average(crossing_numbers), np.average(writhes)
 
 
 # def writhe_integral(points, closed=False):
@@ -242,11 +239,11 @@ def higher_order_writhe_integral(points, order=(1, 3, 2, 4), try_cython=True):
 
     if try_cython:
         try:
-            from pyknotid.spacecurves.ccomplexity import cython_higher_order_writhe 
+            from pyknotid.spacecurves.ncomplexity import higher_order_writhe
             order = np.array(order)
-            how_func = cython_higher_order_writhe
+            how_func = higher_order_writhe
         except ImportError:
-            print('Failed to import ccomplexity, using pure python instead')
+            print('Failed to import ncomplexity (numba), using pure python instead')
     
     writhe = how_func(points, contributions, order)
 
@@ -440,11 +437,11 @@ def second_order_writhes(points, try_cython=True, basepoint=True):
 
 
     if basepoint:
-        from pyknotid.spacecurves.ccomplexity import cython_second_order_writhes
+        from pyknotid.spacecurves.ncomplexity import second_order_writhes
     else:
-        from pyknotid.spacecurves.ccomplexity import cython_second_order_writhes_no_basepoint as cython_second_order_writhes
+        from pyknotid.spacecurves.ncomplexity import second_order_writhes_no_basepoint as second_order_writhes
 
-    return cython_second_order_writhes(points, contributions)
+    return second_order_writhes(points, contributions)
 
 
 def second_order_twist(points, z):

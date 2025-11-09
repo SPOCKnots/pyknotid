@@ -1,5 +1,4 @@
-from setuptools import setup, find_packages
-from distutils.extension import Extension
+from setuptools import setup, find_packages, Extension
 
 from os.path import join, sep, dirname
 from os import walk, environ
@@ -21,36 +20,12 @@ def recursively_include(results, directory, patterns):
             results[directory].append(join(*filename.split(sep)[1:]))
 
 recursively_include(package_data, 'pyknotid',
-                    ['*.tmpl', '*.pov', '*.pyx', '*.pxd',
-                     '*.py',
+                    ['*.tmpl', '*.pov', '*.py',
                      ])
 
-# Build cython components if possible
-try:
-    from Cython.Build import cythonize
-    import numpy
-except ImportError:
-    print('Cython or numpy could not be imported, so cythonised calculation '
-          'functions will not be built. pyknotid will use Python-only '
-          'routines instead. These are slower, but will return the '
-          'same result.')
-    print('To build the cython components, install cython and numpy and rebuild '
-          'pyknotid.')
-    ext_modules = []
-    include_dirs = []
-else:
-    ext_modules = [
-            Extension("pyknotid.spacecurves.chelpers", ["pyknotid/spacecurves/chelpers.pyx"],
-                    libraries=["m"]),
-            Extension("pyknotid.spacecurves.ccomplexity", ["pyknotid/spacecurves/ccomplexity.pyx"],
-                    libraries=["m"]),
-            Extension("pyknotid.simplify.coctree", ["pyknotid/simplify/coctree.pyx"],
-                    libraries=["m"]),
-            Extension("pyknotid.cinvariants", ["pyknotid/cinvariants.pyx"],
-                    libraries=["m"]),
-            ]
-    ext_modules = cythonize(ext_modules)
-    include_dirs = [numpy.get_include()]
+# All performance-critical code uses Numba
+ext_modules = []
+include_dirs = []
 
 pyknotid_init_filen = join(dirname(__file__), 'pyknotid', '__init__.py')
 version = None
@@ -68,7 +43,7 @@ else:
                 version = matches[0].strip("'").strip('"')
                 break
 if version is None:
-    raise Exception('Error: version could not be loaded from {}'.format(pyknotid_init_filen))
+    raise RuntimeError(f'Error: version could not be loaded from {pyknotid_init_filen}')
 
 if 'READTHEDOCS' in environ and environ['READTHEDOCS'] == 'True':
     print('Installing for doc only')
@@ -76,37 +51,20 @@ if 'READTHEDOCS' in environ and environ['READTHEDOCS'] == 'True':
 else:
     install_requires=['numpy', 'networkx', 'planarity',
                       'peewee', 'vispy', 'sympy', 'appdirs',
-                      'requests', 'tqdm'],
+                      'requests', 'tqdm']
 
-long_description = '''
-Pyknotid
-========
-
-Python (and optional Cython) modules for detecting and measuring
-knotting and linking. pyknotid can analyse space-curves, i.e. sets of
-points in three-dimensions, or can parse standard topological
-representations of knot diagrams.
-
-A graphical interface to some of these tools is available online at
-`Knot ID <http://inclem.net/knotidentifier>`__.
-
-pyknotid was developed as part of the Leverhulme Trust Research
-Programme Grant RP2013-K-009: Scientific Properties of Complex Knots
-(SPOCK), a collaboration between the University of Bristol and Durham
-University in the UK. For more information, see the `SPOCK homepage
-<http://www.maths.dur.ac.uk/spock/index.html/>`__.
-
-If you use pyknotid in your research, please `cite us
-<http://pyknotid.readthedocs.io/en/latest/sources/about.html#cite-us>`__.
-
-Questions or comments are welcome, please email alexander.taylor@bristol.ac.uk.
-
-Documentation
--------------
-
-pyknotid is documented online at `readthedocs
-<http://pyknotid.readthedocs.io/en/latest/sources/overview.html>`__.
-'''
+# Read the README for long description
+readme_path = join(dirname(__file__), 'README.md')
+try:
+    with open(readme_path, 'r', encoding='utf-8') as f:
+        long_description = f.read()
+    long_description_content_type = 'text/markdown'
+except FileNotFoundError:
+    long_description = (
+        'Python modules for detecting and measuring knotting and linking. '
+        'See https://github.com/SPOCKnots/pyknotid for more information.'
+    )
+    long_description_content_type = 'text/plain'
 
 setup(
     name='pyknotid',
@@ -114,8 +72,10 @@ setup(
     description=('Tools for identifying and analysing knots, in space-curves '
                  'or standard topological representations'),
     long_description=long_description,
+    long_description_content_type=long_description_content_type,
     author='Alexander Taylor',
     author_email='alexander.taylor@bristol.ac.uk',
+    python_requires='>=3.8',
     install_requires=install_requires,
     ext_modules=ext_modules,
     include_dirs=include_dirs,
